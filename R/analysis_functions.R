@@ -22,8 +22,8 @@ recording_effort <- function(data, group_vars = c("Country", "device_id")) {
   required_columns <- c(
     "Country",
     "device_id",
-    "recording_datetime",
-    "duration_s"
+    datetime_col,
+    duration_col
   )
   missing_columns <- setdiff(required_columns, names(data))
   
@@ -37,9 +37,9 @@ recording_effort <- function(data, group_vars = c("Country", "device_id")) {
     dplyr::distinct(
       Country,
       device_id,
-      recording_datetime,
-      duration_s
-    )
+      dplyr::all_of(datetime_col),
+      dplyr::all_of(duration_col)
+      )
   results <- recordings %>%
     dplyr::group_by(
       dplyr::across(dplyr::all_of(group_vars))
