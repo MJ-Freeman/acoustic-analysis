@@ -18,7 +18,10 @@
 # looking at total recording instances and total hours of recordings
 
 
-recording_effort <- function(data, group_vars = c("Country", "device_id")) {
+recording_effort <- function(data, 
+                             datetime_col = "recording_datetime",
+                             duration_col = "duration_s",
+                             group_vars = c("Country", "device_id")) {
   required_columns <- c(
     "Country",
     "device_id",
