@@ -38,18 +38,21 @@ recording_effort <- function(data,
   }
   recordings <- data %>%
     dplyr::distinct(
-      Country,
-      device_id,
-      dplyr::all_of(datetime_col),
-      dplyr::all_of(duration_col)
-      )
+      dplyr::across(
+        dplyr::all_of(c(
+          "Country",
+          "device_id",
+          datetime_col,
+          duration_col))
+        )
+    )
   results <- recordings %>%
     dplyr::group_by(
       dplyr::across(dplyr::all_of(group_vars))
     ) %>%
     dplyr::summarise(
       Total_recordings = dplyr::n(),
-      Total_hours = sum(duration_s) / 3600,
+      Total_hours = sum(.data[[duration_col]], na.rm = TRUE) / 3600,
       .groups = "drop"
     )
   return(results)
@@ -98,39 +101,162 @@ species_richness <- function(data,
 # across countries and devices
 
 
-species_distribution <- function(data, species_col) {
-  required_columns <- c("Country", species_col)
+# create readable distribution labels
+
+format_distribution_label <- function(present_groups, all_groups) {
+  
+  present_groups <- all_groups[all_groups %in% present_groups]
+  
+  if (length(present_groups) == length(all_groups)) {
+    
+    if (length(all_groups) == 3) {
+      return("Shared by all three")
+    } else if (length(all_groups) == 2) {
+      return("Shared by both")
+    } else {
+      return("Shared by all groups")
+    }
+    
+  } else if (length(present_groups) == 1) {
+    
+    return(paste(present_groups, "only"))
+    
+  } else {
+    
+    return(paste(
+      paste(present_groups[-length(present_groups)], collapse = ", "),
+      "and",
+      present_groups[length(present_groups)],
+      "only"
+    ))
+    
+  }
+}
+
+
+# Detailed species distribution table
+
+species_distribution <- function(data,
+                                 species_col,
+                                 group_col = "Country",
+                                 common_name_col = NULL) {
+  
+  required_columns <- c(species_col, group_col, common_name_col)
+  
   missing_columns <- setdiff(required_columns, names(data))
   
-  if(length(missing_columns) > 0) {
+  if (length(missing_columns) > 0) {
     stop(
       "Missing required columns: ",
       paste(missing_columns, collapse = ", ")
     )
   }
-  results <- data %>%
+  
+  all_groups <- unique(stats::na.omit(data[[group_col]]))
+  
+  species_data <- data %>%
     dplyr::filter(
       !is.na(.data[[species_col]]),
-      !is.na(Country)
+      !is.na(.data[[group_col]])
     ) %>%
-    dplyr::distinct(
-      Country,
-      Species = .data[[species_col]]
-    ) %>%
-    dplyr::mutate(Present = TRUE) %>%
-    tidyr::pivot_wider(
-      names_from = Country,
-      values_from = Present,
-      values_fill = FALSE
+    dplyr::mutate(
+      Scientific_name = as.character(.data[[species_col]]),
+      Group = as.character(.data[[group_col]])
     )
-  country_columns <- setdiff(names(results), "Species")
-  results <- results %>% 
-    dplyr::mutate(Number_of_countries = rowSums(
-      dplyr::across(dplyr::all_of(country_columns))
-    ))
+  
+  if (is.null(common_name_col)) {
+    
+    species_data <- species_data %>%
+      dplyr::mutate(Common_name = NA_character_)
+    
+  } else {
+    
+    species_data <- species_data %>%
+      dplyr::mutate(
+        Common_name = as.character(.data[[common_name_col]])
+      )
+    
+  }
+  
+  results <- species_data %>%
+    dplyr::distinct(Scientific_name, Common_name, Group) %>%
+    dplyr::group_by(Scientific_name) %>%
+    dplyr::summarise(
+      Common_name = dplyr::first(
+        stats::na.omit(Common_name),
+        default = NA_character_
+      ),
+      Present_groups = list(unique(Group)),
+      .groups = "drop"
+    ) %>%
+    dplyr::mutate(
+      Distribution = vapply(
+        Present_groups,
+        format_distribution_label,
+        character(1),
+        all_groups = all_groups
+      )
+    ) %>%
+    dplyr::select(
+      Scientific_name,
+      Common_name,
+      Distribution
+    ) %>%
+    dplyr::arrange(Scientific_name)
+  
   return(results)
 }
 
+
+# Summary of species overlap between groups
+
+species_overlap_summary <- function(data,
+                                    species_col,
+                                    group_col = "Country",
+                                    common_name_col = NULL) {
+  
+  distribution <- species_distribution(
+    data,
+    species_col = species_col,
+    group_col = group_col,
+    common_name_col = common_name_col
+  )
+  
+  all_groups <- unique(stats::na.omit(data[[group_col]]))
+  
+  combinations <- unlist(
+    lapply(
+      rev(seq_along(all_groups)),
+      function(n) {
+        combn(all_groups, n, simplify = FALSE)
+      }
+    ),
+    recursive = FALSE
+  )
+  
+  possible_categories <- tibble::tibble(
+    Distribution = vapply(
+      combinations,
+      format_distribution_label,
+      character(1),
+      all_groups = all_groups
+    )
+  )
+  
+  observed_categories <- distribution %>%
+    dplyr::count(Distribution, name = "Number_of_species")
+  
+  results <- possible_categories %>%
+    dplyr::left_join(
+      observed_categories,
+      by = "Distribution"
+    ) %>%
+    tidyr::replace_na(
+      list(Number_of_species = 0L)
+    )
+  
+  return(results)
+}
 
 
 #------------------------------------------------------------------------------
