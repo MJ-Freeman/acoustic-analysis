@@ -23,8 +23,7 @@ recording_effort <- function(data,
                              duration_col = "duration_s",
                              group_vars = c("Country", "device_id")) {
   required_columns <- c(
-    "Country",
-    "device_id",
+    group_vars,
     datetime_col,
     duration_col
   )
@@ -40,8 +39,7 @@ recording_effort <- function(data,
     dplyr::distinct(
       dplyr::across(
         dplyr::all_of(c(
-          "Country",
-          "device_id",
+          group_vars,
           datetime_col,
           duration_col))
         )
