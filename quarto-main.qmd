@@ -70,6 +70,46 @@ The monitoring environments include a range of habitats, with a mixture of farml
 
 # Country analysis {.panel-tabset}
 
+```{r}
+#| label: filtered-country-analysis-data
+#| include: false
+
+# -------------------------
+# UK
+# -------------------------
+
+uk_bird <- bird_data %>%
+  dplyr::filter(Country == "UK")
+
+
+uk_bat <- bat_data %>%
+  dplyr::filter(Country == "UK")
+
+
+# -------------------------
+# Spain
+# -------------------------
+
+es_bird <- bird_data %>%
+  dplyr::filter(Country == "Spain")
+
+
+es_bat <- bat_data %>%
+  dplyr::filter(Country == "Spain")
+
+
+# -------------------------
+# Portugal
+# -------------------------
+
+pt_bird <- bird_data %>%
+  dplyr::filter(Country == "Portugal")
+
+
+pt_bat <- bat_data %>%
+  dplyr::filter(Country == "Portugal")
+```
+
 ## UK
 
 UK monitoring locations, recording effort, bird detections and bat detections will be explored here.
