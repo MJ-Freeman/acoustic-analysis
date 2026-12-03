@@ -112,7 +112,62 @@ pt_bat <- bat_data %>%
 
 ## UK
 
-UK monitoring locations, recording effort, bird detections and bat detections will be explored here.
+```{r}
+#| label: filtered-uk-data
+#| include: false
+
+# -------------------------
+# 1. Recording effort
+# -------------------------
+
+uk_bird_effort <- recording_effort(
+  uk_bird,
+  datetime_col = "recording_datetime",
+  group_vars = "Location"
+)
+
+uk_bat_effort <- recording_effort(
+  uk_bat,
+  datetime_col = "event_datetime",
+  group_vars = "Location"
+)
+
+
+```
+
+UK monitoring locations and railway information
+
+#### Recording effort 
+
+```{r}
+#| label: uk-bird-recording-effort
+#| tbl-cap: "Summary of acoustic bird recording effort by location"
+
+knitr::kable(
+  uk_bird_effort,
+  col.names = c(
+    "Location",
+    "Total recordings",
+    "Total hours"
+  ),
+  digits = 1
+)
+```
+
+```{r}
+#| label: uk-bat-recording-effort
+#| tbl-cap: "Summary of acoustic bat recording effort by location"
+
+knitr::kable(
+  uk_bat_effort,
+  col.names = c(
+    "Location",
+    "Total recordings",
+    "Total hours"
+  ),
+  digits = 1
+)
+```
 
 ## Spain
 
@@ -855,7 +910,7 @@ bird_peak_times <- bird_dominant_activity$summary %>%
     )
   )
 
-knitr::kable
+knitr::kable(bird_peak_times)
 
 ```
 
