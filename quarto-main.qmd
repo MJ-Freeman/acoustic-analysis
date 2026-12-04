@@ -310,6 +310,567 @@ knitr::kable(
 )
 ```
 
+#### UK species richness
+
+```{r}
+#| label: uk-bird-species-richness
+#| tbl-cap: "Number of bird species detected within UK locations"
+
+ggplot2::ggplot(
+  uk_bird_richness,
+  ggplot2::aes(
+    x = Location,
+    y = Species_richness,
+    fill = Location
+  )
+) +
+  
+  ggplot2::geom_col(width = 0.65) +
+  
+  ggplot2::geom_text(
+    ggplot2::aes(label = Species_richness),
+    vjust = -0.5,
+    size = 4
+  ) +
+  
+  ggplot2::scale_fill_manual(values = uk_colours) +
+  
+  ggplot2::labs(
+    x = NULL,
+    y = "Number of bird species",
+    title = "Number of bird species detected within UK locations"
+  ) +
+  
+  ggplot2::expand_limits(
+    y = max(uk_bird_richness$Species_richness) * 1.1
+  ) +
+  
+  ggplot2::theme_minimal() +
+  
+  ggplot2::theme(
+    legend.position = "none",
+    ggplot2::element_text(face = "bold")
+    )
+
+```
+
+```{r}
+#| label: uk-bat-species-richness
+#| tbl-cap: "Number of bat species detected within UK locations"
+
+ggplot2::ggplot(
+  uk_bat_richness,
+  ggplot2::aes(
+    x = Location,
+    y = Species_richness,
+    fill = Location
+  )
+) +
+  
+  ggplot2::geom_col(width = 0.65) +
+  
+  ggplot2::geom_text(
+    ggplot2::aes(label = Species_richness),
+    vjust = -0.5,
+    size = 4
+  ) +
+  
+  ggplot2::scale_fill_manual(values = uk_colours) +
+  
+  ggplot2::labs(
+    x = NULL,
+    y = "Number of bat species",
+    title = "Number of bat species detected within UK locations"
+  ) +
+  
+  ggplot2::expand_limits(
+    y = max(uk_bat_richness$Species_richness) * 1.1
+  ) +
+  
+  ggplot2::theme_minimal() +
+  
+  ggplot2::theme(
+    legend.position = "none",
+    ggplot2::element_text(face = "bold")
+    )
+
+```
+
+#### UK species overlap
+
+```{r}
+#| label: uk-bird-overlap
+#| tbl-cap: "Distribution of bird species across the three countries."
+
+knitr::kable(
+  uk_bird_overlap_summary,
+  col.names = c(
+    "Distribution",
+    "Number of species"
+  )
+)
+```
+
+```{r}
+#| label: uk-bat-overlap
+#| tbl-cap: "Distribution of bat species across the three countries."
+
+knitr::kable(
+  uk_bat_overlap_summary,
+  col.names = c(
+    "Distribution",
+    "Number of species"
+  )
+)
+```
+
+#### UK species dominance
+
+```{r}
+#| label: uk-bird-species-dominance
+
+ggplot2::ggplot(uk_bird_dominance %>%
+  dplyr::filter(Rank <= 5) %>%
+  dplyr::mutate(
+    Species = reorder_within(
+      Species,
+      -Rank,
+      Location)),
+ggplot2::aes(
+  x = Species,
+  y = Percentage,
+  fill = Location)
+) +
+  ggplot2::geom_col(show.legend = FALSE) +
+  ggplot2::coord_flip() +
+  ggplot2::facet_wrap(~Location, scales = "free_y") +
+  tidytext::scale_x_reordered() +
+  ggplot2::scale_fill_manual(values = uk_colours) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Percentage of bird detections",
+    title = "Top 5 most frequently detected bird species"
+  ) +
+  ggplot2::theme_minimal()
+
+```
+
+```{r}
+#| label: uk-bat-species-dominance
+
+ggplot2::ggplot(uk_bat_dominance %>%
+  dplyr::filter(Rank <= 5) %>%
+  dplyr::mutate(
+    Species = reorder_within(
+      Species,
+      -Rank,
+      Location)),
+ggplot2::aes(
+  x = Species,
+  y = Percentage,
+  fill = Location)
+) +
+  ggplot2::geom_col(show.legend = FALSE) +
+  ggplot2::coord_flip() +
+  ggplot2::facet_wrap(~Location, scales = "free_y") +
+  tidytext::scale_x_reordered() +
+  ggplot2::scale_fill_manual(values = uk_colours) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Percentage of bat detections",
+    title = "Top 5 most frequently detected bat species"
+  ) +
+  ggplot2::theme_minimal()
+
+```
+
+#### UK model confidence
+
+```{r}
+#| label: uk-bird-confidence-boxplot
+
+ggplot2::ggplot(
+  uk_bird %>%
+    dplyr::filter(!is.na(confidence)),
+  ggplot2::aes(
+    x = Location,
+    y = confidence,
+    fill = Location
+  )
+) +
+  ggplot2::geom_boxplot(
+    outlier.shape = NA,
+    alpha = 0.85
+  ) +
+  ggplot2::scale_fill_manual(values = uk_colours) +
+  ggplot2::coord_cartesian(ylim = c(0, 1)) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Confidence score",
+    title = "Bird model confidence by UK location"
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    legend.position = "none",
+    plot.title = ggplot2::element_text(face = "bold")
+  )
+
+```
+
+```{r}
+#| label: uk-bat-confidence-boxplot
+
+ggplot2::ggplot(
+  uk_bat,
+  ggplot2::aes(
+    x = Location,
+    y = confidence_score,
+    fill = Location
+  )
+) +
+  ggplot2::geom_boxplot(
+    outlier.shape = NA,
+    alpha = 0.85
+  ) +
+  ggplot2::scale_fill_manual(values = uk_colours) +
+  ggplot2::coord_cartesian(ylim = c(0, 1)) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Confidence score",
+    title = "Bat model confidence by UK location"
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    legend.position = "none",
+    plot.title = ggplot2::element_text(face = "bold")
+  )
+
+```
+
+```{r}
+#| label: uk-bird-confidence-bar
+
+uk_bird_confidence_plot_data <- uk_bird_dominant_confidence %>%
+  dplyr::mutate(
+    Classified_detections = Above_threshold + Below_threshold
+    ) %>%
+  tidyr::pivot_longer(
+    cols = c(Above_percentage, Below_percentage),
+    names_to = "Confidence",
+    values_to = "Percentage"
+    ) %>%
+  dplyr::mutate(
+    Confidence = dplyr::recode(
+      Confidence,
+      "Above_percentage" = "High",
+      "Below_percentage" = "Low"
+      ),
+    Fill_group = factor(
+      dplyr::if_else(
+      Confidence == "Low",
+      "Low",
+      Location
+      ),
+    levels = c(
+      "Church Farm",
+      "Holme Fen",
+      "Withymead NR",
+      "Low")
+    ),
+    Species = tidytext::reorder_within(
+      Species,
+      -Rank,
+      Location)
+    )
+
+
+
+ggplot2::ggplot(
+  uk_bird_confidence_plot_data,
+  ggplot2::aes(
+    x = Percentage,
+    y = Species,
+    fill = Fill_group
+  )
+) +
+  ggplot2::geom_col(
+    width = 0.7, 
+    position = ggplot2::position_stack(reverse = TRUE)) +
+  ggplot2::geom_text(
+    ggplot2::aes(label = paste0(round(Percentage), "%")),
+    position = ggplot2::position_stack(
+      vjust = 0.5, 
+      reverse = TRUE),
+    size = 3
+  ) +
+  ggplot2::geom_text(
+    data = uk_bird_confidence_plot_data %>%
+      dplyr::distinct(
+        Location,
+        Species,
+        Rank,
+        Classified_detections
+      ),
+    ggplot2::aes(
+      x = 103,
+      y = Species,
+      label = paste0(
+        "n = ",
+        format(Classified_detections, big.mark = ",")
+      )
+    ),
+    inherit.aes = FALSE,
+    size = 3
+  ) +
+  ggplot2::facet_wrap(
+    ~Location,
+    ncol = 1,
+    scales = "free_y"
+  ) +
+  tidytext::scale_y_reordered() +
+  ggplot2::scale_fill_manual(
+    values = c(
+      uk_colours,
+      "Low" = "#E5E1D8"
+    ),
+    guide = "none"
+  ) +
+  ggplot2::scale_x_continuous(
+    breaks = seq(0, 100, 20),
+    limits = c(0, 125)
+  ) +
+  ggplot2::labs(
+    title = "Confidence Scores: Top Three Detected Bird Species",
+    x = "Percentage of classified detections",
+    y = NULL
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    strip.text = ggplot2::element_text(face = "bold"),
+    panel.grid.major.y = ggplot2::element_blank(),
+    plot.title = ggplot2::element_text(face = "bold")
+  )
+
+```
+
+```{r}
+#| label: uk-bat-confidence-bar
+
+uk_bat_confidence_plot_data <- uk_bat_dominant_confidence %>%
+  dplyr::mutate(
+    Classified_detections = Above_threshold + Below_threshold
+    ) %>%
+  tidyr::pivot_longer(
+    cols = c(Above_percentage, Below_percentage),
+    names_to = "Confidence",
+    values_to = "Percentage"
+    ) %>%
+  dplyr::mutate(
+    Confidence = dplyr::recode(
+      Confidence,
+      "Above_percentage" = "High",
+      "Below_percentage" = "Low"
+      ),
+    Fill_group = factor(
+      dplyr::if_else(
+      Confidence == "Low",
+      "Low",
+      Location
+      ),
+    levels = c(
+      "Church Farm",
+      "Holme Fen",
+      "Withymead NR",
+      "Low")
+    ),
+    Species = tidytext::reorder_within(
+      Species,
+      -Rank,
+      Location)
+    )
+
+
+
+ggplot2::ggplot(
+  uk_bat_confidence_plot_data,
+  ggplot2::aes(
+    x = Percentage,
+    y = Species,
+    fill = Fill_group
+  )
+) +
+  ggplot2::geom_col(
+    width = 0.7, 
+    position = ggplot2::position_stack(reverse = TRUE)) +
+  ggplot2::geom_text(
+    ggplot2::aes(label = paste0(round(Percentage), "%")),
+    position = ggplot2::position_stack(
+      vjust = 0.5, 
+      reverse = TRUE),
+    size = 3
+  ) +
+  ggplot2::geom_text(
+    data = uk_bat_confidence_plot_data %>%
+      dplyr::distinct(
+        Location,
+        Species,
+        Rank,
+        Classified_detections
+      ),
+    ggplot2::aes(
+      x = 103,
+      y = Species,
+      label = paste0(
+        "n = ",
+        format(Classified_detections, big.mark = ",")
+      )
+    ),
+    inherit.aes = FALSE,
+    size = 3
+  ) +
+  ggplot2::facet_wrap(
+    ~Location,
+    ncol = 1,
+    scales = "free_y"
+  ) +
+  tidytext::scale_y_reordered() +
+  ggplot2::scale_fill_manual(
+    values = c(
+      uk_colours,
+      "Low" = "#E5E1D8"
+    ),
+    guide = "none"
+  ) +
+  ggplot2::scale_x_continuous(
+    breaks = seq(0, 100, 20),
+    limits = c(0, 125)
+  ) +
+  ggplot2::labs(
+    title = "Confidence Scores: Top Three Detected Bat Species",
+    x = "Percentage of classified detections",
+    y = NULL
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    strip.text = ggplot2::element_text(face = "bold"),
+    panel.grid.major.y = ggplot2::element_blank(),
+    plot.title = ggplot2::element_text(face = "bold")
+  )
+
+```
+
+#### UK peak detection times
+
+```{r}
+#| label: uk-bird-hourly-activity
+
+ggplot2::ggplot(
+  uk_bird_activity,
+  ggplot2::aes(
+    x = Hour,
+    y = Detections,
+    colour = Location,
+    group = Location
+  )
+) +
+  ggplot2::geom_line(linewidth = 1) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::scale_colour_manual(values = uk_colours) +
+  ggplot2::scale_x_continuous(
+    breaks = 0:23,
+    limits = c(0, 23)
+  ) +
+  ggplot2::labs(
+    title = "24-Hour Pattern of Bird Detections",
+    x = "Hour of Day (UTC)",
+    y = "Number of detection records",
+    colour = "Location"
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    plot.title = ggplot2::element_text(face = "bold")
+  )
+
+```
+
+```{r}
+#| label: uk-bird-hourly-activity-top-three
+#| tbl-cap: Peak detection times for the three most frequently detected bird species
+
+uk_bird_peak_times <- uk_bird_dominant_activity$summary %>%
+  dplyr::arrange(Location, Rank) %>%
+  dplyr::transmute(
+    Location,
+    Species,
+    'Peak detection time (UTC)' = sprintf(
+      "%02d:00",
+      Species_peak_hour
+    )
+  )
+
+knitr::kable(uk_bird_peak_times)
+
+```
+
+```{r}
+#| label: uk-bat-hourly-activity
+
+uk_bat_activity_plot <- uk_bat_activity %>%
+  tidyr::complete(
+    Location,
+    Hour = c(20:23, 0:7),
+    fill = list(Detections = 0)
+  ) %>%
+  dplyr::mutate(
+    Hour = factor(
+      Hour,
+      levels = c(20:23, 0:7)
+    )
+  )
+
+ggplot2::ggplot(
+  uk_bat_activity_plot,
+  ggplot2::aes(
+    x = Hour,
+    y = Detections,
+    colour = Location,
+    group = Location
+  )
+) +
+  ggplot2::geom_line(linewidth = 1) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::scale_colour_manual(values = uk_colours) +
+  ggplot2::labs(
+    title = "Pattern of Bat Detections - Dusk to Dawn",
+    x = "Hour of Day (UTC)",
+    y = "Number of detection records",
+    colour = "Location"
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    plot.title = ggplot2::element_text(face = "bold")
+  )
+
+```
+
+```{r}
+#| label: uk-bat-hourly-activity-top-three
+#| tbl-cap: Peak detection times for the three most frequently detected bat species
+
+uk_bat_peak_times <- uk_bat_dominant_activity$summary %>%
+  dplyr::arrange(Location, Rank) %>%
+  dplyr::transmute(
+    Location,
+    Species,
+    'Peak detection time (UTC)' = sprintf(
+      "%02d:00",
+      Species_peak_hour
+    )
+  )
+
+knitr::kable(uk_bat_peak_times)
+```
+
 ## Spain
 
 Spanish monitoring locations, recording effort, bird detections and bat detections will be explored here.
