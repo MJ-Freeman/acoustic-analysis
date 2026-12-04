@@ -42,6 +42,27 @@ country_colours <- c(
 "Spain" = "#E8D18A",
 "Portugal" = "#929B68"
 )
+
+# Location colours
+uk_colours <- c(
+  "Church Farm" = "#967952",
+  "Holme Fen" = "#B49A7A",
+  "Withymead NR" = "#D5C2A4"
+)
+
+
+es_colours <- c(
+  "Location 1" = "#E8D18A",
+  "Location 2" = "#EFB77D",
+  "Location 2" = "#DE8750"
+)
+
+pt_colours <- c(
+  "Location 1" = "#929B68",
+  "Location 2" = "#899D78",
+  "Location 2" = "#A8B99A"
+)
+
 ```
 
 ## Project overview
@@ -132,12 +153,132 @@ uk_bat_effort <- recording_effort(
   group_vars = "Location"
 )
 
+# -------------------------
+# 2. Species richness
+# -------------------------
+
+uk_bird_richness <- species_richness(
+  uk_bird,
+  species_col = "scientific_name",
+  group_vars = "Location"
+)
+
+uk_bat_richness <- species_richness(
+  uk_bat,
+  species_col = "species_standardised",
+  group_vars = "Location"
+)
+
+# -------------------------
+# 3. Species distribution
+# -------------------------
+
+uk_bird_overlap <- species_distribution(
+  bird_data,
+  species_col = "scientific_name",
+  group_col = "Location",
+  common_name = "common_name"
+)
+
+uk_bird_overlap_summary <- species_overlap_summary(
+  uk_bird,
+  species_col = "scientific_name",
+  group_col = "Location",
+  common_name_col = "common_name"
+)
+
+
+uk_bat_overlap <- species_distribution(
+  uk_bat,
+  species_col = "species_standardised",
+  group_col = "Location"
+)
+
+uk_bat_overlap_summary <- species_overlap_summary(
+  uk_bat,
+  species_col = "species_standardised",
+  group_col = "Location"
+)
+
+# -------------------------
+# 4. Species dominance
+# -------------------------
+
+uk_bird_dominance <- species_dominance(
+  uk_bird,
+  species_col = "scientific_name",
+  group_vars = "Location"
+)
+
+uk_bat_dominance <- species_dominance(
+  uk_bat,
+  species_col = "species_standardised",
+  group_vars = "Location"
+)
+
+# -------------------------
+# 5. Confidence of dominant species
+# -------------------------
+
+uk_bird_dominant_confidence <- dominant_confidence(
+  uk_bird,
+  species_col = "scientific_name",
+  score_col = "confidence",
+  group_vars = "Location",
+  top_n = 3,
+  threshold = 0.5
+)
+
+uk_bat_dominant_confidence <- dominant_confidence(
+  uk_bat,
+  species_col = "species_standardised",
+  score_col = "species_prob",
+  group_vars = "Location",
+  top_n = 3,
+  threshold = 0.5
+)
+
+# -------------------------
+# 6. Hourly activity
+# -------------------------
+
+uk_bird_activity <- hourly_activity(
+  uk_bird,
+  datetime_col = "recording_datetime",
+  group_vars = "Location"
+)
+
+uk_bat_activity <- hourly_activity(
+  uk_bat,
+  datetime_col = "event_datetime",
+  group_vars = "Location",
+  start_hour = 20,
+  end_hour = 7
+)
+
+uk_bird_dominant_activity <- dominant_activity(
+  uk_bird,
+  datetime_col = "recording_datetime",
+  species_col = "scientific_name",
+  group_vars = "Location",
+  top_n = 3
+)
+
+uk_bat_dominant_activity <- dominant_activity(
+  uk_bat,
+  datetime_col = "event_datetime",
+  species_col = "species_standardised",
+  group_vars = "Location",
+  top_n = 3,
+  start_hour = 20,
+  end_hour = 7
+)
 
 ```
 
 UK monitoring locations and railway information
 
-#### Recording effort 
+#### UK recording effort 
 
 ```{r}
 #| label: uk-bird-recording-effort
