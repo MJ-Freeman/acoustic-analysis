@@ -430,6 +430,7 @@ bat_dominant_activity <- dominant_activity(
   end_hour = 7
 )
 
+
 # UK data
 
 uk_bird_activity <- hourly_activity(
