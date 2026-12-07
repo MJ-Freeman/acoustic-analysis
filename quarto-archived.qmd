@@ -35,6 +35,7 @@ bat_data <- readRDS("data/prepared/bat_data.rds")
 
 # Load analysis functions
 source("R/analysis_functions.R")
+source("R/analysis_summaries.R")
 
 # Country colours
 country_colours <- c(
@@ -54,13 +55,13 @@ uk_colours <- c(
 es_colours <- c(
   "Location 1" = "#E8D18A",
   "Location 2" = "#EFB77D",
-  "Location 2" = "#DE8750"
+  "Location 3" = "#DE8770"
 )
 
 pt_colours <- c(
   "Location 1" = "#929B68",
   "Location 2" = "#899D78",
-  "Location 2" = "#A8B99A"
+  "Location 3" = "#A8B99A"
 )
 
 ```
@@ -91,190 +92,7 @@ The monitoring environments include a range of habitats, with a mixture of farml
 
 # Country analysis {.panel-tabset}
 
-```{r}
-#| label: filtered-country-analysis-data
-#| include: false
-
-# -------------------------
-# UK
-# -------------------------
-
-uk_bird <- bird_data %>%
-  dplyr::filter(Country == "UK")
-
-
-uk_bat <- bat_data %>%
-  dplyr::filter(Country == "UK")
-
-
-# -------------------------
-# Spain
-# -------------------------
-
-es_bird <- bird_data %>%
-  dplyr::filter(Country == "Spain")
-
-
-es_bat <- bat_data %>%
-  dplyr::filter(Country == "Spain")
-
-
-# -------------------------
-# Portugal
-# -------------------------
-
-pt_bird <- bird_data %>%
-  dplyr::filter(Country == "Portugal")
-
-
-pt_bat <- bat_data %>%
-  dplyr::filter(Country == "Portugal")
-```
-
 ## UK
-
-```{r}
-#| label: filtered-uk-data
-#| include: false
-
-# -------------------------
-# 1. Recording effort
-# -------------------------
-
-uk_bird_effort <- recording_effort(
-  uk_bird,
-  datetime_col = "recording_datetime",
-  group_vars = "Location"
-)
-
-uk_bat_effort <- recording_effort(
-  uk_bat,
-  datetime_col = "event_datetime",
-  group_vars = "Location"
-)
-
-# -------------------------
-# 2. Species richness
-# -------------------------
-
-uk_bird_richness <- species_richness(
-  uk_bird,
-  species_col = "scientific_name",
-  group_vars = "Location"
-)
-
-uk_bat_richness <- species_richness(
-  uk_bat,
-  species_col = "species_standardised",
-  group_vars = "Location"
-)
-
-# -------------------------
-# 3. Species distribution
-# -------------------------
-
-uk_bird_overlap <- species_distribution(
-  bird_data,
-  species_col = "scientific_name",
-  group_col = "Location",
-  common_name = "common_name"
-)
-
-uk_bird_overlap_summary <- species_overlap_summary(
-  uk_bird,
-  species_col = "scientific_name",
-  group_col = "Location",
-  common_name_col = "common_name"
-)
-
-
-uk_bat_overlap <- species_distribution(
-  uk_bat,
-  species_col = "species_standardised",
-  group_col = "Location"
-)
-
-uk_bat_overlap_summary <- species_overlap_summary(
-  uk_bat,
-  species_col = "species_standardised",
-  group_col = "Location"
-)
-
-# -------------------------
-# 4. Species dominance
-# -------------------------
-
-uk_bird_dominance <- species_dominance(
-  uk_bird,
-  species_col = "scientific_name",
-  group_vars = "Location"
-)
-
-uk_bat_dominance <- species_dominance(
-  uk_bat,
-  species_col = "species_standardised",
-  group_vars = "Location"
-)
-
-# -------------------------
-# 5. Confidence of dominant species
-# -------------------------
-
-uk_bird_dominant_confidence <- dominant_confidence(
-  uk_bird,
-  species_col = "scientific_name",
-  score_col = "confidence",
-  group_vars = "Location",
-  top_n = 3,
-  threshold = 0.5
-)
-
-uk_bat_dominant_confidence <- dominant_confidence(
-  uk_bat,
-  species_col = "species_standardised",
-  score_col = "species_prob",
-  group_vars = "Location",
-  top_n = 3,
-  threshold = 0.5
-)
-
-# -------------------------
-# 6. Hourly activity
-# -------------------------
-
-uk_bird_activity <- hourly_activity(
-  uk_bird,
-  datetime_col = "recording_datetime",
-  group_vars = "Location"
-)
-
-uk_bat_activity <- hourly_activity(
-  uk_bat,
-  datetime_col = "event_datetime",
-  group_vars = "Location",
-  start_hour = 20,
-  end_hour = 7
-)
-
-uk_bird_dominant_activity <- dominant_activity(
-  uk_bird,
-  datetime_col = "recording_datetime",
-  species_col = "scientific_name",
-  group_vars = "Location",
-  top_n = 3
-)
-
-uk_bat_dominant_activity <- dominant_activity(
-  uk_bat,
-  datetime_col = "event_datetime",
-  species_col = "species_standardised",
-  group_vars = "Location",
-  top_n = 3,
-  start_hour = 20,
-  end_hour = 7
-)
-
-```
 
 UK monitoring locations and railway information
 
@@ -873,186 +691,219 @@ knitr::kable(uk_bat_peak_times)
 
 ## Spain
 
-Spanish monitoring locations, recording effort, bird detections and bat detections will be explored here.
+Spain's monitoring locations, and railway information.
+
+#### Spain recording effort
+
+```{r}
+#| label: spain-bird-recording-effort
+#| tbl-cap: "Summary of acoustic bird recording effort by location"
+
+knitr::kable(
+  es_bird_effort,
+  col.names = c(
+    "Location",
+    "Total recordings",
+    "Total hours"
+  ),
+  digits = 1
+)
+```
+
+```{r}
+#| label: spain-bat-recording-effort
+#| tbl-cap: "Summary of acoustic bat recording effort by location"
+
+knitr::kable(
+  es_bat_effort,
+  col.names = c(
+    "Location",
+    "Total recordings",
+    "Total hours"
+  ),
+  digits = 1
+)
+```
+
+#### Spain species richness
+
+```{r}
+#| label: spain-bird-species-richness
+#| tbl-cap: "Number of bird species detected within Spainish locations"
+
+ggplot2::ggplot(
+  es_bird_richness,
+  ggplot2::aes(
+    x = Location,
+    y = Species_richness,
+    fill = Location
+  )
+) +
+  
+  ggplot2::geom_col(width = 0.65) +
+  
+  ggplot2::geom_text(
+    ggplot2::aes(label = Species_richness),
+    vjust = -0.5,
+    size = 4
+  ) +
+  
+  ggplot2::scale_fill_manual(values = es_colours) +
+  
+  ggplot2::labs(
+    x = NULL,
+    y = "Number of bird species",
+    title = "Number of bird species detected within Spainish locations"
+  ) +
+  
+  ggplot2::expand_limits(
+    y = max(es_bird_richness$Species_richness) * 1.1
+  ) +
+  
+  ggplot2::theme_minimal() +
+  
+  ggplot2::theme(
+    legend.position = "none",
+    ggplot2::element_text(face = "bold")
+    )
+
+```
+
+```{r}
+#| label: spain-bat-species-richness
+#| tbl-cap: "Number of bat species detected within Spainish locations"
+
+ggplot2::ggplot(
+  es_bat_richness,
+  ggplot2::aes(
+    x = Location,
+    y = Species_richness,
+    fill = Location
+  )
+) +
+  
+  ggplot2::geom_col(width = 0.65) +
+  
+  ggplot2::geom_text(
+    ggplot2::aes(label = Species_richness),
+    vjust = -0.5,
+    size = 4
+  ) +
+  
+  ggplot2::scale_fill_manual(values = es_colours) +
+  
+  ggplot2::labs(
+    x = NULL,
+    y = "Number of bat species",
+    title = "Number of bat species detected within Spainish locations"
+  ) +
+  
+  ggplot2::expand_limits(
+    y = max(es_bat_richness$Species_richness) * 1.1
+  ) +
+  
+  ggplot2::theme_minimal() +
+  
+  ggplot2::theme(
+    legend.position = "none",
+    ggplot2::element_text(face = "bold")
+    )
+
+```
+
+#### Spain species overlap
+
+```{r}
+#| label: spain-bird-overlap
+#| tbl-cap: "Distribution of bird species across Spain."
+
+knitr::kable(
+  es_bird_overlap_summary,
+  col.names = c(
+    "Distribution",
+    "Number of species"
+  )
+)
+```
+
+```{r}
+#| label: Spain-bat-overlap
+#| tbl-cap: "Distribution of bat species across Spain."
+
+knitr::kable(
+  es_bat_overlap_summary,
+  col.names = c(
+    "Distribution",
+    "Number of species"
+  )
+)
+```
+
+#### Spain species dominance
+
+```{r}
+#| label: spain-bird-species-dominance
+
+ggplot2::ggplot(es_bird_dominance %>%
+  dplyr::filter(Rank <= 5) %>%
+  dplyr::mutate(
+    Species = reorder_within(
+      Species,
+      -Rank,
+      Location)),
+ggplot2::aes(
+  x = Species,
+  y = Percentage,
+  fill = Location)
+) +
+  ggplot2::geom_col(show.legend = FALSE) +
+  ggplot2::coord_flip() +
+  ggplot2::facet_wrap(~Location, scales = "free_y") +
+  tidytext::scale_x_reordered() +
+  ggplot2::scale_fill_manual(values = es_colours) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Percentage of bird detections",
+    title = "Top 5 most frequently detected bird species"
+  ) +
+  ggplot2::theme_minimal()
+
+```
+
+```{r}
+#| label: spain-bat-species-dominance
+
+ggplot2::ggplot(es_bat_dominance %>%
+  dplyr::filter(Rank <= 5) %>%
+  dplyr::mutate(
+    Species = reorder_within(
+      Species,
+      -Rank,
+      Location)),
+ggplot2::aes(
+  x = Species,
+  y = Percentage,
+  fill = Location)
+) +
+  ggplot2::geom_col(show.legend = FALSE) +
+  ggplot2::coord_flip() +
+  ggplot2::facet_wrap(~Location, scales = "free_y") +
+  tidytext::scale_x_reordered() +
+  ggplot2::scale_fill_manual(values = es_colours) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Percentage of bat detections",
+    title = "Top 5 most frequently detected bat species"
+  ) +
+  ggplot2::theme_minimal()
+
+```
 
 ## Portugal
 
 Portuguese monitoring locations, recording effort, bird detections and bat detections will be explored here.
 
 # Overall comparison 
-
-```{r}
-#| label: overall-comparison-data
-#| include: false
-
-# -------------------------
-# 1. Recording effort
-# -------------------------
-
-bird_effort <- recording_effort(
-  bird_data,
-  datetime_col = "recording_datetime",
-  group_vars = "Country"
-)
-
-bat_effort <- recording_effort(
-  bat_data,
-  datetime_col = "event_datetime",
-  group_vars = "Country"
-)
-
-# -------------------------
-# 2. Species richness
-# -------------------------
-
-bird_richness <- species_richness(
-  bird_data,
-  species_col = "scientific_name",
-  group_vars = "Country"
-)
-
-bat_richness <- species_richness(
-  bat_data,
-  species_col = "species_standardised",
-  group_vars = "Country"
-)
-
-# -------------------------
-# 3. Species distribution
-# -------------------------
-
-bird_overlap <- species_distribution(
-  bird_data,
-  species_col = "scientific_name",
-  group_col = "Country",
-  common_name = "common_name"
-)
-
-bird_overlap_summary <- species_overlap_summary(
-  bird_data,
-  species_col = "scientific_name",
-  group_col = "Country",
-  common_name_col = "common_name"
-)
-
-
-bat_overlap <- species_distribution(
-  bat_data,
-  species_col = "species_standardised",
-  group_col = "Country"
-)
-
-bat_overlap_summary <- species_overlap_summary(
-  bat_data,
-  species_col = "species_standardised",
-  group_col = "Country"
-)
-
-
-# -------------------------
-# 4. Species dominance
-# -------------------------
-
-bird_dominance <- species_dominance(
-  bird_data,
-  species_col = "scientific_name",
-  group_vars = "Country"
-)
-
-bat_dominance <- species_dominance(
-  bat_data,
-  species_col = "species_standardised",
-  group_vars = "Country"
-)
-
-# -------------------------
-# 5. Confidence summaries
-# -------------------------
-
-bird_confidence <- confidence_summary(
-  bird_data,
-  score_col = "confidence",
-  group_vars = "Country"
-)
-
-bat_confidence_UK <- confidence_summary(
-  bat_data %>% dplyr::filter(Country == "UK"),
-  score_col = "species_prob",
-  group_vars = "Country"
-)
-
-bat_confidence_ES_PT <- confidence_summary(
-  bat_data %>% dplyr::filter(Country %in% c("Spain", "Portugal")),
-  score_col = "prob_mean",
-  group_vars = "Country"
-)
-
-# -------------------------
-# 6. Confidence of dominant species
-# -------------------------
-
-bird_dominant_confidence <- dominant_confidence(
-  bird_data,
-  species_col = "scientific_name",
-  score_col = "confidence",
-  group_vars = "Country",
-  top_n = 3,
-  threshold = 0.5
-)
-
-bat_dominant_confidence_UK <- dominant_confidence(
-  bat_data %>% dplyr::filter(Country == "UK"),
-  species_col = "species_standardised",
-  score_col = "species_prob",
-  group_vars = "Country",
-  top_n = 3
-)
-
-bat_dominant_confidence_ES_PT <- dominant_confidence(
-  bat_data %>% dplyr::filter(Country %in% c("Spain", "Portugal")),
-  species_col = "species_standardised",
-  score_col = "prob_mean",
-  group_vars = "Country",
-  top_n = 3
-)
-
-# -------------------------
-# 7. Hourly activity
-# -------------------------
-
-bird_activity <- hourly_activity(
-  bird_data,
-  datetime_col = "recording_datetime",
-  group_vars = "Country"
-)
-
-bat_activity <- hourly_activity(
-  bat_data,
-  datetime_col = "event_datetime",
-  group_vars = "Country",
-  start_hour = 20,
-  end_hour = 7
-)
-
-bird_dominant_activity <- dominant_activity(
-  bird_data,
-  datetime_col = "recording_datetime",
-  species_col = "scientific_name",
-  group_vars = "Country",
-  top_n = 3
-)
-
-bat_dominant_activity <- dominant_activity(
-  bat_data,
-  datetime_col = "event_datetime",
-  species_col = "species_standardised",
-  group_vars = "Country",
-  top_n = 3,
-  start_hour = 20,
-  end_hour = 7
-)
-
-```
 
 #### Recording effort
 
@@ -1662,7 +1513,7 @@ ggplot2::ggplot(
 
 The highest number of detections occurred between 22:00-23:00 in the UK, 21:00-22:00 in Portugal and 22:00-23:00 in Spain.
 
-The table below identifies the peak detection time for the three most frequently detected bat species in each country. These times represent the hour that the highest number of detection was recorded for each species.All species peak times correlate with the overall peak for bats.
+The table below identifies the peak detection time for the three most frequently detected bat species in each country. These times represent the hour that the highest number of detection was recorded for each species. All species peak times correlate with the overall peak for bats.
 
 ```{r}
 #| label: bat-hourly-activity-top-three

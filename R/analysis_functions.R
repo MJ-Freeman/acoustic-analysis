@@ -444,8 +444,8 @@ dominant_confidence <- function(data,
       SD_score = sd(Confidence_value),
       Minimum_score = min(Confidence_value),
       Maximum_score = max(Confidence_value),
-      Above_threshold = sum(Confidence_value >= threshold),
-      Below_threshold = sum(Confidence_value < threshold),
+      Above_threshold = sum(Confidence_value > threshold),
+      Below_threshold = sum(Confidence_value <= threshold),
       .groups = "drop")
   
   results <- results %>%
