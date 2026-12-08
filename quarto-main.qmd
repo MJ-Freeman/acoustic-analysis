@@ -696,8 +696,33 @@ knitr::kable(bat_peak_times)
 
 :::
 
-## Complete bat species list
+## Complete species list
 
-View all recorded bat species
+:::{.callout-note collapse="true" icon=false}
+## View all recorded bat species
+
+Use the search box or the filters beneath each column heading to find particular species or see where species were detected. Click on the common name of a species to see further information about it (links not yet populated). 
+
+```{r}
+#| label: bat-species-list
+
+bat_species_list <- species_distribution(
+  bat_data,
+  species_col = "species_standardised",
+  group_col = "Country"
+)
+
+DT::datatable(
+  bat_species_list,
+  filter = "top",
+  options = list(
+    pageLength = 10,
+    scrollX = TRUE,
+    autoWidth = TRUE
+  ),
+  rownames = FALSE
+)
+
+```
 
 
