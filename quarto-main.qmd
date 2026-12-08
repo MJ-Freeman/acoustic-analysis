@@ -64,37 +64,35 @@ Three countries were involved in deploying acoustic monitoring devices: UK, Spai
 
 **Monitoring locations**
 
-- Holme Fen
+- **Holme Fen**
+Fenland habitat alongside a main railway line, with a listed maximum speed of 105 mph. The railway is electrified via overhead limes (25 kV, 50 Hz). 
 
-- Church Farm
+- **Church Farm**
+Farmalnd habitat alongside a high-speed railway line, with a listed maximum speed of 125 mph. The railway is electrified via overhead limes (25 kV, 50 Hz).
 
-- Withymead Nature Reserve
+- **Withymead Nature Reserve**
+Woodland habitat alongside a high-speed railway line, with a listed maximum speed of 125 mph. The railway is electrified via overhead limes (25kV, 50Hz).
 
-[Add a short description of the UK monitoring sites, device numbers and deployment, and railway information.]
 
 ### Spain
 
 **Monitoring locations**
 
-- Location 1
+- **Location 1**
+Agro-forestry habitat alongside a branch railway line. The line uses overhead electrification (1.5kV DC); information on maximum line speed and signalling was unavailable.
 
-- Location 2
+- **Location 2**
+Woodland habitat alongside a branch railway line, with a listed maximum speed of 70 km/h. The railway uses uses overhead electrification (1.5kV DC). 
 
-- Location 3
+- **Location 3**
+Woodland habitat alongside a branch railway line, with a listed maximum speed of 90 km/h. The railway uses uses overhead electrification (1.5kV DC).
 
-[Add a short description of the Spanish monitoring sites, device numbers and deployment, and railway information..]
 
 ### Portugal
 
 **Monitoring locations**
 
-- Location 1
-
-- Location 2
-
-- Location 3
-
-[Add a short description of the Portuguese monitoring sites, device numbers and deployment, and railway information..]
+All three monitoring locations in Portugal are situated in woodland alongside a main railway line. The railway has a listed maximum speed of 190 km/h, overhead electrification (25kV, 50Hz) and ETCS signalling.
 
 :::
 
@@ -701,7 +699,7 @@ knitr::kable(bat_peak_times)
 :::{.callout-note collapse="true" icon=false}
 ## View all recorded bat species
 
-Use the search box or the filters beneath each column heading to find particular species or see where species were detected. Click on the common name of a species to see further information about it (links not yet populated). 
+Use the search box or the filters beneath each column heading to find particular species or see where species were detected. Click on the name of a species to see further information about it (links not yet populated). 
 
 ```{r}
 #| label: bat-species-list
