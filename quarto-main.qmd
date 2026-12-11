@@ -37,6 +37,7 @@ bat_data <- readRDS("data/prepared/bat_data.rds")
 # Load analysis functions
 source("R/analysis_functions.R")
 source("R/analysis_summaries.R")
+source("R/species_links.R")
 
 # Country colours
 country_colours <- c(
@@ -699,7 +700,7 @@ knitr::kable(bat_peak_times)
 :::{.callout-note collapse="true" icon=false}
 ## View all recorded bat species
 
-Use the search box or the filters beneath each column heading to find particular species or see where species were detected. Click on the name of a species to see further information about it (links not yet populated). 
+Use the search box or the filters beneath each column heading to find particular species or see where species were detected. Click on the name of a species to see further information about it. 
 
 ```{r}
 #| label: bat-species-list
@@ -710,9 +711,34 @@ bat_species_list <- species_distribution(
   group_col = "Country"
 )
 
+bat_species_table <- bat_species_list %>%
+  dplyr::left_join(
+    bat_iucn_links,
+    by = "Scientific_name"
+  ) %>%
+  dplyr::mutate(
+    Scientific_name = dplyr::if_else(
+      !is.na(IUCN_URL),
+      paste0(
+        '<a href="',
+        IUCN_URL,
+        '" target="_blank" rel="noopener noreferrer">',
+        Scientific_name,
+        '</a>'
+      ),
+      Scientific_name
+    )
+  ) %>%
+  dplyr::select(
+    Scientific_name,
+    Distribution
+  )
+
+
 DT::datatable(
-  bat_species_list,
+  bat_species_table,
   filter = "top",
+  escape = FALSE,
   options = list(
     pageLength = 10,
     scrollX = TRUE,
